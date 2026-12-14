@@ -4,6 +4,7 @@ For adapter loading and merged GGUF export, see the [LoRA guide](lora.md).
 
 | Model | Family | Task(s) | Quick Start |
 |---|---|---|---|
+| Audio8 TTS Realistic / Preview 0.6B | `audio8_tts` | `tts`, `clon` | [Audio8 TTS](models/audio8_tts.md) |
 | AuK (experimental) | `auk` | `tts`, `clon`, `gen` editing | [AuK](models/auk.md) |
 | BreezeTTS 2 | `breeze_tts` | `tts`, `clon` | [BreezeTTS 2](models/breeze_tts.md) |
 | Chatterbox | `chatterbox` | `tts`, `clon`, `vc` | [Chatterbox](#chatterbox) |
@@ -25,6 +26,7 @@ For adapter loading and merged GGUF export, see the [LoRA guide](lora.md).
 | IndexTTS2.5 | `index_tts2` (variant `2.5`) | `tts` | [IndexTTS](models/index_tts2.md) |
 | Inflect Micro v2 | `inflect_v2` | `tts` | [Inflect v2](#inflect-v2) |
 | Irodori-TTS | `irodori_tts` | `tts`, `vdes` | [Irodori-TTS](#irodori-tts) |
+| Irodori-TTS v5 | `irodori_tts_v5` | `tts`, `clon`, `vdes` | [Irodori-TTS v5](models/irodori_tts_v5.md) |
 | Kitten TTS 2 | `kitten_tts2` | `tts`, `clon` | [Kitten TTS 2](models/kitten_tts2.md) |
 | kale-tts-1 (tiny, nano) | `kale_tts` | `tts` | [kale-tts-1](models/kale_tts.md) |
 | KittenTTS Mini 0.8 / TTS2 Mini | `kitten_tts` | `tts` | [KittenTTS](models/kitten_tts.md) |
@@ -32,15 +34,20 @@ For adapter loading and merged GGUF export, see the [LoRA guide](lora.md).
 | KugelAudio-0-Open | `kugelaudio` | `tts` | [KugelAudio](models/kugelaudio.md) |
 | LFM2.5-Audio | `lfm2_audio` | `asr`, `tts`, `s2s` | [LFM2.5-Audio](models/lfm2_audio.md) |
 | LFM3-Audio | `lfm3_audio` | `asr`, `tts`, `s2s` | [LFM3-Audio](models/lfm3_audio.md) |
+| Libra-TTS | `libra_tts` | `tts` | [Libra-TTS](community_models/libra_tts.md) |
+| LongCat-AudioDiT2 NAR 3.5B DMDR | `longcat_audiodit2` | `tts`, `clon` | [LongCat-AudioDiT2](models/longcat_audiodit2.md) |
+| M5-TTS 50M VoiceClone / CustomVoice | `m5_tts` | `tts`, `clon` | [M5-TTS](models/m5_tts.md) |
 | MagpieTTS | `magpie_tts` | `tts` | [MagpieTTS](#magpietts), [full guide](models/magpie_tts.md) |
 | Maya1 | `maya1` | `tts`, `vdes` | [Maya1](models/maya1.md) |
 | MiniMax-H3 | `minimax_h3` | `gen` dialogue audio | [MiniMax-H3](models/minimax_h3.md) |
 | Ming 3.0 Audio Tiny | `ming3_audio` | `tts`, `clon`, `s2s` | [Ming Audio](models/ming3_audio.md) |
 | Ming 3.0 TTS 0.5B | `ming3_tts` | `tts`, `clon`, `vdes` | [Ming TTS](models/ming3_tts.md) |
 | MioTTS | `miotts` | `tts`, `clon` | [MioTTS](models/miotts.md) |
+| MiraTTS | `mira_tts` | `tts`, `clon` | [MiraTTS](models/mira_tts.md) |
 | MOSS-TTS-Local | `moss_tts_local` | `tts`, `clon` | [MOSS-TTS-Local](#moss-tts-local) |
 | MOSS-TTS-Nano | `moss_tts_nano` | `tts`, `clon` | [MOSS-TTS-Nano](#moss-tts-nano) |
 | MOSS-TTS-v1.5 | `moss_tts_v15` | `tts`, `clon` | [MOSS-TTS-v1.5](models/moss_tts_v15.md) |
+| MOSS-TTSD | `moss_ttsd` | `tts`, `clon` | [MOSS-TTSD](models/moss_ttsd.md) |
 | MOSS-VoiceGenerator | `moss_voicegen` | `vdes` | [MOSS-VoiceGenerator](models/moss_voicegen.md) |
 | NeuTTS | `neutts` | `tts` | [NeuTTS](#neutts) |
 | OmniVoice | `omnivoice` | `tts`, `clon`, `vdes` | [OmniVoice](#omnivoice), [full guide](models/omnivoice.md) |
@@ -52,8 +59,11 @@ For adapter loading and merged GGUF export, see the [LoRA guide](lora.md).
 | Qwen3 TTS | `qwen3_tts` | `tts`, `clon`, `vdes` | [Qwen3 TTS](#qwen3-tts) |
 | Reverb-TTS | `reverb` | `tts`, `clon` | [Reverb-TTS](models/reverb.md) |
 | sanoTTS voice family | `sanotts` | `tts` | [sanoTTS](#sanotts) |
+| Soprano 1.1 80M | `soprano_tts` | `tts` | [Soprano](models/soprano_tts.md) |
+| Sopro TTS | `sopro_tts` | `tts`, `clon` | [Sopro TTS](models/sopro_tts.md) |
 | Supertonic | `supertonic` | `tts` | [Supertonic](#supertonic) |
 | tiny-voca | `tiny_voca` | `tts` | [tiny-voca](models/tiny_voca.md) |
+| VeVo2 | `vevo2` | `tts`, `svc`, `vc`, editing | [VeVo2](models/vevo2.md) |
 | VibeVoice | `vibevoice` | `tts` | [VibeVoice](#vibevoice) |
 | VieNeu-TTS v3 Turbo | `vieneu_v3_turbo` (alias `vietneu_tts`) | `tts`, `clon` | [VieNeu-TTS v3 Turbo](models/vieneu_v3_turbo.md) |
 | VoxCPM1 | `voxcpm1` | `tts`, `clon` | [VoxCPM1](#voxcpm1) |
@@ -61,6 +71,7 @@ For adapter loading and merged GGUF export, see the [LoRA guide](lora.md).
 | VoxMel | `voxmel_tts` | `tts`, `clon` | [VoxMel](models/voxmel_tts.md) |
 | Voxtral 4B TTS | `voxtral_tts` | `tts` | [Voxtral TTS](models/voxtral_tts.md) |
 | XTTS v2 | `xtts_v2` | `tts` | [XTTS v2](community_models/xtts_v2.md) |
+| ZipVoice-Distill | `zipvoice` | `tts`, `clon` | [ZipVoice](models/zipvoice.md) |
 | ZONOS2 | `zonos2` | `tts`, `clon` | [ZONOS2](models/zonos2.md) |
 | ZONOS3-Mini | `zonos3` | `tts`, `clon` | [ZONOS3-Mini](models/zonos3.md) |
 
@@ -97,7 +108,7 @@ Chatterbox is a voice-clone TTS model with an audio-to-audio voice-conversion pa
 | Model directory | `models/chatterbox` |
 | Tasks | `tts`, `clon`, `vc` |
 | Modes | `offline` |
-| Languages | `ar`, `da`, `de`, `el`, `en`, `es`, `fi`, `fr`, `hi`, `it`, `ko`, `ms`, `nl`, `no`, `pl`, `pt`, `sv`, `sw`, `tr` |
+| Languages | `ar`, `da`, `de`, `el`, `en`, `es`, `fi`, `fr`, `hi`, `it`, `ja`, `ko`, `ms`, `nl`, `no`, `pl`, `pt`, `sv`, `sw`, `tr`, `zh` |
 | Voice input | Required reference WAV through `--voice-ref`; VC also requires source audio through `--audio` |
 | Built-in voices | Not exposed by this integration |
 
@@ -108,6 +119,31 @@ audiocpp_cli --task clon --family chatterbox --model models/chatterbox --backend
 ```
 
 `tts` is an alias to the same voice-cloning synthesis path.
+
+Chinese and Japanese follow the reference tokenizer's text preparation:
+
+- `zh`: each Chinese character is written as its Cangjie code, from the
+  `Cangjie5_TC.json` table that every Chatterbox package already carries. The
+  reference also cuts the text into words with pkuseg first; audio.cpp does not,
+  which matches the reference when pkuseg is not installed. Text that is already
+  cut into words with spaces keeps those spaces.
+- `ja`: kana are used as written. Words written with kanji are replaced by their
+  reading in hiragana, which needs the dictionary `chatterbox-ja.dict`; without it,
+  Japanese is accepted in kana only and text with kanji is refused. The reference
+  reads kanji with pykakasi; audio.cpp reads them with IPAdic (MeCab's lattice
+  search over its word and connection costs), so a few readings differ from the
+  reference's.
+
+To build the dictionary (16.7 MB, from IPAdic; Python standard library only):
+
+```bash
+python tools/gguf/chatterbox/chatterbox_ja_dict_prepare.py --fetch build/ipadic --output models/chatterbox/chatterbox-ja.dict
+```
+
+Put it next to the model file (or in a safetensors package directory) under that
+name; a package that embeds a file of that name is used first. IPAdic's licence,
+[`tools/gguf/chatterbox/LICENSE.ipadic`](../tools/gguf/chatterbox/LICENSE.ipadic),
+must travel with the dictionary.
 
 Voice conversion:
 
@@ -473,7 +509,7 @@ limitations.
 
 ## Irodori-TTS
 
-Irodori-TTS is Japanese TTS under `--family irodori_tts`. v4 Small is the preferred GGUF-first package and supports no-reference speech, reference-conditioned speech, and instruction-based voice design in one checkpoint. The older 500M v3 and 600M v3 VoiceDesign packages remain supported for existing users. See [Irodori-TTS](models/irodori_tts.md) for v3/v4 differences, GGUF variants, options, and compatibility aliases.
+Irodori-TTS is Japanese TTS under `--family irodori_tts`. v4 Small is the preferred GGUF-first package and supports no-reference speech, reference-conditioned speech, and instruction-based voice design in one checkpoint. The older 500M v3 and 600M v3 VoiceDesign packages remain supported for existing users. See [Irodori-TTS](models/irodori_tts.md) for v3/v4 differences, GGUF variants, options, and compatibility aliases. v5 checkpoints run under `--family irodori_tts_v5`; see [Irodori-TTS v5](models/irodori_tts_v5.md).
 
 ## MagpieTTS
 

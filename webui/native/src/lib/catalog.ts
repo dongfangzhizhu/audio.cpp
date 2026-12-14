@@ -3,6 +3,13 @@ import rawParams from '../../../configs/model_params.json';
 import type { CatalogEntry, InstallPackageChoice, ParamSpec } from './types';
 import type { ModelPackageSize } from './api';
 
+// First matching rule selects the catalog variants for configured paths.
+// Put path-specific variants before a family's default entry list.
+export const configuredModelVariants: Array<{ family: string; path?: RegExp; entryIds: string[] }> = [
+  { family: 'yue2', path: /yue2-rs-ftw-4\.6b-/i, entryIds: ['yue2-rs-ftw'] },
+  { family: 'yue2', entryIds: ['yue2'] }
+];
+
 // Static paths are display/install placeholders. Managed loads use the server's
 // model-local resolution, including both option scopes.
 export function withPackageLoadTarget(choice: InstallPackageChoice, row?: ModelPackageSize): InstallPackageChoice {
@@ -65,6 +72,8 @@ const specsByFamily = new Map(Object.values(specModules).map((spec) => [spec.fam
 export const modelCapabilities = Object.fromEntries(Object.values(specModules).map(spec =>
   [spec.family, [...new Set(Object.values(spec.capabilities || {}).flat())]])) as Record<string, string[]>;
 const exposeAllGgufPackageFamilies = new Set([
+  'longcat_audiodit2', 'magenta_realtime_3',
+  'ace_music', 'gigaedge_tts', 'bs_roformer', 'qwen_audio_jev',
   'zonos2', 'zonos3',
   'fluid_speech', 'haas_asr', 'lfm_d1_omni', 'nemotron_transcribe', 'phonon2_asr',
   'pocket_tts_small', 'realtime_reuse', 'underdog_bark3', 'lfm3_audio',
@@ -73,7 +82,7 @@ const exposeAllGgufPackageFamilies = new Set([
   'latentsync',
   'xtts_v2',
   'canary_asr',
-  'cohere_asr',
+  'cohere_asr', 'cohere_asr2',
   'moss_transcribe_diarize',
   'confucius4_r2t2',
   'audiosr',
@@ -83,8 +92,10 @@ const exposeAllGgufPackageFamilies = new Set([
   'firered_audio',
   'fireredtts3',
   'irodori_tts',
+  'irodori_tts_v5',
   'kitten_tts2',
   'kokoro_tts',
+  'libra_tts',
   'meanvc2',
   'midashenglm_gen',
   'sanotts',
@@ -179,7 +190,7 @@ function exposedPackageRank(entry: PackageEntry, selectedId?: string): number {
 }
 
 function packageLabel(entry: PackageEntry): string {
-  if (entry.family === 'zonos3') return entry.display_name || entry.id;
+  if (entry.family === 'zonos3' || entry.family === 'cohere_asr2') return entry.display_name || entry.id;
   if (entry.family === 'pocket_tts_small') {
     return (entry.display_name || entry.id).replace('PocketTTS Small English ', '').replace(' GGUF', '');
   }
@@ -294,8 +305,10 @@ function installChoices(entry: CatalogEntry): InstallPackageChoice[] {
       }));
   }
   if (entry.family === 'yue2') {
+    const standalone = entry.download_id?.startsWith('yue2_rs_ftw_') === true;
     const related = packages.filter((candidate) =>
-      candidate.family === entry.family && candidate.format === 'gguf');
+      candidate.family === entry.family && candidate.format === 'gguf' &&
+      candidate.id.startsWith('yue2_rs_ftw_') === standalone);
     const order = new Map([
       ['yue2_main_q8_0', 0],
       ['yue2_main_q4_0', 1],

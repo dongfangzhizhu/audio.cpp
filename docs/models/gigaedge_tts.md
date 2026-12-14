@@ -22,10 +22,19 @@ ggml and reproduces its audio.
 
 The two voices: `voice_1` (female) and `voice_2` (male). There is no voice cloning.
 
-## Convert
+## Download
 
 Converted GGUFs (F32 and F16, without the CC BY-SA dictionaries) are published at
-[amx-community/GigaEdge-TTS-GGUF](https://huggingface.co/amx-community/GigaEdge-TTS-GGUF). To convert yourself:
+[amx-community/GigaEdge-TTS-GGUF](https://huggingface.co/amx-community/GigaEdge-TTS-GGUF). The model manager installs
+them into `models/GigaEdge-TTS-GGUF/`:
+
+```bash
+python3 tools/model_manager_v2.py install gigaedge_tts_f32 --models-root models   # or gigaedge_tts_f16
+```
+
+## Convert
+
+To convert yourself:
 
 ```bash
 hf download ai-sage/GigaEdge-Models --revision d73a095e41605a0c943b3058d37b63e62c77fb5f --include "tts/*" \
@@ -184,9 +193,10 @@ near the top, with the FLOPs of the model far below what the cores can do. A qui
 `ggml_conv_1d`, is `IC × kernel` a multiple of 16 and the output length a multiple of 4? If not, it runs on
 `ggml_vec_dot_f32`.
 
-The same shapes occur in the other vocoders of the framework (`hift_vocoder` of CosyVoice3, `hifigan_vocoder`,
-`bigvgan_vocoder`, `vocos_vocoder`), which still use `ggml_conv_1d`; moving them to `conv1d_direct` is left to separate
-changes, each with its own audio checks.
+The same shapes occur in the other vocoders of the framework. `hift_vocoder` uses `conv1d_direct` when its family asks
+for it (CosyVoice3: `cosyvoice3.conv1d_direct`, see [cosyvoice3.md](cosyvoice3.md)); `hifigan_vocoder`,
+`bigvgan_vocoder` and `vocos_vocoder` still use `ggml_conv_1d`; moving them is left to separate changes, each with its
+own audio checks.
 
 ## Known limits
 

@@ -232,6 +232,7 @@ checkpoint or session setting, or leaves the optional value unset as described.
 
 | Option | Type / values | Default | Description |
 |---|---|---|---|
+| `lora_id` | `string` | Session default | SHA-256 of the installed adapter descriptor in `fish_drama3.lora_root`. See [Switch tower adapters](#switch-tower-adapters). |
 | `encode_reference_only` | `bool` | `false` | Prepare reference VQ codes without generating speech. Use the task API to receive drama3_reference_v1 acoustic-token artifacts. |
 | `reference_text` | `string` | Model/session default | Transcript of inline reference audio. |
 | `multi_reference_cond` | `string` | Model/session default | Ordered references as JSON: [{text, audio_path or vq_codes}]. Speaker tags 0..15 select voices. |
@@ -254,7 +255,7 @@ four CPU MoE layers; CPU share is zero.
 Use the [shared MoE controls](../usage.md#shared-moe-session-controls) via CLI
 flags, `--session-option`, or the server model's `session_options`.
 Legacy `fish_drama3.disk_experts`, `.pin_experts`, `.expert_cache_size`,
-`.disk_expert_read_threads`, and `.cpu_expert_layers` aliases remain accepted;
+`.disk_expert_read_threads`, `.cpu_expert_layers`, and `.cpu_expert_mmap` aliases remain accepted;
 supplying both a canonical key and its alias is an error, even with equal values.
 CPU counts select the first N MoE ordinals, skipping dense-only backbone layers.
 CPU-selected layers override `moe_cpu_share` and retain bounded CPU caches in
@@ -271,15 +272,22 @@ are rejected without staging, preserving alias equivalence.
 | `fish_drama3.tower_prefill_cache_mb` | `int` | `256` | Bounded cache of audio-tower prefill graphs, in MiB. Reuses exact shapes and their CUDA captures. Zero disables it. Declared range: minimum 0, maximum 4096. |
 | `fish_drama3.codec_batch_frames` | `int` | `4` | Streaming codec batch ceiling. Starts at one frame and grows to this size; partial final batches are flushed. Offline decoding is unchanged. Declared range: minimum 1. |
 | `fish_drama3.codec_async_decode` | `bool` | `true` | Overlap streaming codec decoding with AR generation on the dedicated codec backend. Uses a bounded queue and waits for all audio before completing the request. |
+| `fish_drama3.codec_window_frames` | `int` | `0` | Offline codec decode window in frames. 0 decodes the whole generation in one graph, which grows with the take (about 5 MiB of device memory per frame). A window bounds codec device memory by the window instead of the generation length and keeps the window graph for the next take. Turn it on (`32`) where the whole decode does not fit beside the model, for example long takes on a 12 GB card. Declared range: minimum 0. |
+| `fish_drama3.codec_overlap` | `bool` | `false` | With an offline codec window, decode each window on a worker while the AR model generates, so only the last window is decoded after generation. It adds a worker thread that shares the device with the backbone; turn it on together with `codec_window_frames` to hide the window decodes behind generation. |
 | `fish_drama3.device_sampling` | `bool` | `false` | Enable tower decode and codebook sampling in one cached backend graph. Disabled by default; enabled by cuda_perf unless explicitly overridden. Uses F32 probabilities; sampled outputs may differ from the host sampler. |
 | `fish_drama3.reuse_prefill` | `bool` | `false` | Reuse the most recent complete tokenized prompt and its prefill state in an offline session with resident experts. |
 | `fish_drama3.reuse_reference_prefill` | `bool` | `false` | Prefill the reference prefix separately and reuse its state in an offline session with resident experts. Changes sampled output relative to monolithic prefill. |
+| `fish_drama3.lora` | `path` | Disabled | One tower adapter directory, loaded at session creation. |
+| `fish_drama3.lora_scale` | `float` | `1.0` | Nonnegative multiplier for the adapter's alpha/rank coefficient. |
+| `fish_drama3.lora_root` | `path` | Disabled | Trusted directory of adapters for per-request selection in streaming sessions. |
+| `fish_drama3.lora_max_rank` | `int` | `64` | Maximum accepted rank (1–64). Sets the buffer capacity for per-request selection. |
 | `fish_drama3.reference_cache_dir` | `string` | Empty | Optional cache root for encoded reference and history audio. An empty path disables persistence. |
 | `fish_drama3.prefill_cache_dir` | `string` | Empty | Optional cache root for reference-prefix snapshots. Requires reuse_reference_prefill. An empty path disables persistence. |
 | `fish_drama3.reference_cache_slots` | `int` | `8` | Encoded reference voices kept in host memory (0 to 64), least recently used evicted first. A hit needs the exact same waveform. Zero disables the in-memory cache. Each slot keeps its waveform (up to 5.3 MB). |
 | `fish_drama3.profile_first_audio` | `bool` | `false` | Emit first-audio stage timings to stderr for performance diagnosis. Disabled by default. |
 | `fish_drama3.context_length` | `int` | `2048` | Cache capacity for prompt plus generated frames; includes references and history. Declared range: minimum 1. |
 | `moe_cpu_expert_layers` | `int` | `4` | Number of the 40 expert banks kept and evaluated on CPU; use 4 for a 24 GB profile or 24 for a 16 GB profile. Dense layers and the tower use the selected backend. Declared range: minimum 0, maximum 40. |
+| `moe_cpu_expert_mmap` | `bool` | `false` | Resident CPU expert layers read their native expert banks from the GGUF's read-only mapping instead of copying them into memory: no anonymous RAM for the banks and no copy at load. The first tokens may fault pages in when the file is not cached. Default false. |
 | `moe_cpu_share` | `float` | `0` | CPU share of eligible staged GPU misses, 0–1; requires `moe_disk_experts=true`. CPU-selected layers take precedence. |
 | `moe_disk_experts` | `bool` | `false` | Read routed expert weights from GGUF on demand into a bounded cache instead of keeping full expert banks resident. Trades speed for memory; default false. |
 | `moe_pin_experts` | `bool` | `false` | Keep full expert banks in pinned host RAM for direct cache-miss uploads. Requires staged mode and pinned host-buffer support. Both canonical and legacy spellings reject true without staging. |
@@ -287,6 +295,7 @@ are rejected without staging, preserving alias equivalence.
 | `moe_disk_expert_read_threads` | `int` | `1` | Host workers for copying selected GGUF experts into staging when disk_experts is enabled and pin_experts is false. Default 1 preserves serial reads; values above 1 use OpenMP or Apple dispatch. Declared range: minimum 1, maximum 64. |
 | `fish_drama3.codec_encoder_f32_accumulation` | `bool` | `false` | Use F32 accumulation for F16 reference-encoder GEMMs on Vulkan. Try this if voice cloning produces incomplete speech or reaches the token limit. Other backends and codec decoding are unchanged. |
 | `fish_drama3.codec_encoder_bf16_compute` | `bool` | `true` | Use BF16 reference-encoder arithmetic on CUDA with F16/BF16 codec weights; default true. Decoding is unchanged. |
+| `fish_drama3.codec_fused_snake` | `bool` | `true` on CUDA, `false` elsewhere | Load the codec decoder's snakes with 1/alpha, so the CUDA backend fuses each snake (mul, sin, sqr, mul, add) into one kernel. Multiplying by 1/alpha differs from dividing by alpha by rounding only. Codes are unchanged. |
 | `fish_drama3.codec_encoder_chunk_samples` | `int` | `0` | Reference-encoder convolution chunk size in samples at the codec sample rate. Use 0 for full encoding or a positive multiple of 512; default 0. Declared range: minimum 0. |
 | `fish_drama3.codec_backend` | `same`, `cpu` | `same` | Run the codec on the selected backend or on CPU. |
 
@@ -441,6 +450,83 @@ Save the following as `drama3-server.json` in the repository root:
 
 The server exposes `POST /v1/audio/speech` and the task APIs, including streaming
 events and continuation artifacts. See the [server guide](../../app/server/README.md).
+
+## Switch tower adapters
+
+For one voice, use a directory containing `adapter.json` and
+`adapter.safetensors`. The session loads the adapter once, allocates its
+actual rank and applies it to every synthesis request. For example, add
+these fields to the server model's `session_options`.
+
+```json
+{
+  "fish_drama3.lora": "/models/voice-a",
+  "fish_drama3.lora_scale": 1.0
+}
+```
+
+To switch voices in a streaming session, set `fish_drama3.lora_root` to a
+directory controlled by the operator. Choose a capacity that covers the
+largest adapter you plan to use. For example, the following settings
+support ranks 1 through 16.
+
+```json
+{
+  "fish_drama3.lora_root": "/models/drama3-adapters",
+  "fish_drama3.lora_max_rank": 16
+}
+```
+
+Choose only one of `lora` and `lora_root`. Omitting both keeps the original
+graph and allocates no adapter buffers. Both modes leave the GGUF unchanged.
+
+Under `lora_root`, each subdirectory name is the lowercase SHA-256
+of the exact descriptor bytes, including any trailing newline. This shell
+example installs a trusted pair before starting the server.
+
+```sh
+root="$PWD/models/drama3-adapters"
+src=/path/to/trained/epoch
+id=$(shasum -a 256 "$src/adapter.json" | cut -d ' ' -f 1)
+mkdir -p "$root"
+mkdir "$root/$id" && cp "$src/adapter.json" "$src/adapter.safetensors" "$root/$id/"
+```
+
+Set `fish_drama3.lora_root` to the absolute path in `$root`. Keep
+published directories immutable. Send the ID in the existing options map
+on each request that uses the adapter.
+
+```sh
+curl --fail http://127.0.0.1:8035/v1/audio/speech \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"drama-3","input":"Systems are ready.","seed":42,"options":{"lora_id":"'"$id"'"}}' \
+  -o speech.wav
+```
+
+In this mode the session holds one adapter for all chunks of a request.
+Repeating an ID reuses the loaded weights. Omit `lora_id` to clear the
+adapter, or send an empty string to override an explicit request default. Supply voice references
+and transcripts separately. The caller chooses an adapter compatible with the
+checkpoint and speaker. For raw PCM streaming, treat an empty response as
+a failed generation. The server can send headers before adapter validation
+finishes. Use the task API for structured error responses.
+
+The descriptor requires `format` equal to `drama3-tower-qkv-o-v1`, an integer
+`rank` from 1 to 64, `alpha` in (0, 256], and the lowercase `sha256` of the
+weights. Each shared and residual layer supplies F32 matrices named
+`{shared_layers,residual_layers}.<index>.transformer_layer.attention.{wqkv,wo}.{lora_a,lora_b}`.
+Indices are zero-based within each layer group. A has shape
+`[input, rank]` and B has shape `[rank, output]`. The projection adds
+`lora_scale * (alpha / rank) * (x @ A @ B)` to the base output.
+A scale of zero suppresses the contribution and still validates the files.
+
+For the 13-layer tower, F32 adapter matrices occupy 3.45 MiB at rank 4,
+13.81 MiB at rank 16 and 55.25 MiB at rank 64. In switching mode the
+capacity determines this cost. Even base requests run the extra projections.
+Changing ranks reuses the same graphs. Each switch temporarily stages the
+replacement in host memory and validates all matrices before uploading them.
+An oversized or invalid adapter leaves the previous buffers intact.
+See the [regression checks](../../tests/fish_drama3/README.md#tower-adapter-switching).
 
 ## Voice references
 
